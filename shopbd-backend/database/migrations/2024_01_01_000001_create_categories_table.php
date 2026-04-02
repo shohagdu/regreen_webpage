@@ -1,0 +1,27 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration {
+    public function up(): void
+    {
+        Schema::create('categories', function (Blueprint $t) {
+            $t->id();
+            $t->string('name', 100);
+            $t->string('slug', 120)->unique();
+            $t->string('icon', 10)->nullable();
+            $t->string('image')->nullable();
+            $t->unsignedBigInteger('parent_id')->nullable()->index();
+            $t->enum('status', ['active', 'inactive'])->default('active');
+            $t->integer('sort_order')->default(0);
+            $t->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('categories');
+    }
+};
