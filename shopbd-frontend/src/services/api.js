@@ -3,12 +3,17 @@ import { useAuthStore } from '../store/useStore'
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api',
-  headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+  headers: { 'Accept': 'application/json' },
 })
 
 api.interceptors.request.use((config) => {
   const token = useAuthStore.getState().token
   if (token) config.headers.Authorization = `Bearer ${token}`
+  // Let the browser set Content-Type for FormData (includes boundary)
+  // For all other requests default to JSON
+  if (!(config.data instanceof FormData)) {
+    config.headers['Content-Type'] = 'application/json'
+  }
   return config
 })
 
@@ -82,7 +87,7 @@ export const adminAPI = {
   createProduct: data      => api.post('/admin/products', data),
   updateProduct: (id, d)   => api.put(`/admin/products/${id}`, d),
   deleteProduct: id        => api.delete(`/admin/products/${id}`),
-  uploadImage:   (id, f)   => { const fd = new FormData(); fd.append('image', f); return api.post(`/admin/products/${id}/images`, fd, { headers: { 'Content-Type': 'multipart/form-data' } }) },
+  uploadImage:   (id, f)   => { const fd = new FormData(); fd.append('image', f); return api.post(`/admin/products/${id}/images`, fd) },
 
   categories:    ()        => api.get('/admin/categories'),
   createCat:     d         => api.post('/admin/categories', d),

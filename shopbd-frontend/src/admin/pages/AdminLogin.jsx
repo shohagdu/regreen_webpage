@@ -18,15 +18,19 @@ export function AdminLogin() {
     e.preventDefault()
     setLoading(true)
     try {
-      const res = await authAPI.login({ ...form, is_admin: true })
-      setAuth(res.data.token, { ...res.data.user, role:'admin' })
+      const res = await authAPI.login({ ...form })
+      if (res.data.user?.role !== 'admin') {
+        toast.error('Access denied. Admin only.')
+        return
+      }
+      setAuth(res.data.token, res.data.user)
       toast.success('Welcome, Admin!')
       navigate('/admin')
-    } catch {
-      // Demo: allow any login
-      setAuth('demo-token', { name:'Admin User', email: form.email, role:'admin' })
-      toast.success('Welcome, Admin!')
-      navigate('/admin')
+    } catch (err) {
+      const msg = err?.response?.data?.message
+        || err?.response?.data?.errors?.email?.[0]
+        || 'Login failed'
+      toast.error(msg)
     } finally { setLoading(false) }
   }
 

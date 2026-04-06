@@ -24,7 +24,7 @@ class DashboardController extends Controller
             ->where('created_at', '>=', now()->subMonths(7))
             ->where('payment_status', 'paid')
             ->groupByRaw("DATE_FORMAT(created_at, '%Y-%m'), DATE_FORMAT(created_at, '%b')")
-            ->orderBy('created_at')
+            ->orderByRaw("DATE_FORMAT(created_at, '%Y-%m')")
             ->get();
 
         $recent_orders = Order::with('user')

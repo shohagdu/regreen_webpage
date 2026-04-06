@@ -5,7 +5,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class AdminProductController extends Controller
 {
@@ -45,15 +45,16 @@ class AdminProductController extends Controller
         $product = Product::findOrFail($id);
         $validated = $request->validate([
             'name'         => 'sometimes|string|max:255',
+            'sku'          => ['sometimes', 'nullable', 'string', Rule::unique('products', 'sku')->ignore($id)],
             'price'        => 'sometimes|numeric|min:0',
             'sale_price'   => 'sometimes|numeric|min:0',
             'stock'        => 'sometimes|integer|min:0',
-            'description'  => 'nullable|string',
-            'brand'        => 'nullable|string|max:100',
-            'status'       => 'in:active,inactive,draft',
-            'is_featured'  => 'boolean',
-            'is_flash_sale'=> 'boolean',
-            'category_id'  => 'nullable|exists:categories,id',
+            'description'  => 'sometimes|nullable|string',
+            'brand'        => 'sometimes|nullable|string|max:100',
+            'status'       => 'sometimes|in:active,inactive,draft',
+            'is_featured'  => 'sometimes|boolean',
+            'is_flash_sale'=> 'sometimes|boolean',
+            'category_id'  => 'sometimes|nullable|exists:categories,id',
         ]);
         $product->update($validated);
         return response()->json(['data' => $product]);
@@ -71,13 +72,13 @@ class AdminProductController extends Controller
     {
         $request->validate(['image' => 'required|image|mimes:jpeg,png,webp|max:2048']);
         $product = Product::findOrFail($id);
-        $path    = $request->file('image')->store("products/{$id}", 'public');
-        $url     = Storage::url($path);
+        $path = $request->file('image')->store("products/$id", 'public');
+        $url  = '/storage/' . $path;
 
-        // Set as main image if none yet
-        if (!$product->image) $product->update(['image' => $url]);
+        // Always update the main product image
+        $product->update(['image' => $url]);
 
-        $product->images()->create(['url' => $url]);
+        $product->images()->create(['url' => $url, 'is_primary' => true]);
         return response()->json(['data' => ['url' => $url]], 201);
     }
 }
