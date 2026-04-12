@@ -87,7 +87,7 @@ export const adminAPI = {
   createProduct: data      => api.post('/admin/products', data),
   updateProduct: (id, d)   => api.put(`/admin/products/${id}`, d),
   deleteProduct: id        => api.delete(`/admin/products/${id}`),
-  uploadImage:   (id, f)   => { const fd = new FormData(); fd.append('image', f); return api.post(`/admin/products/${id}/images`, fd) },
+  uploadImage:   (id, f, type = 'front') => { const fd = new FormData(); fd.append('image', f); fd.append('type', type); return api.post(`/admin/products/${id}/images`, fd) },
 
   categories:    ()        => api.get('/admin/categories'),
   createCat:     d         => api.post('/admin/categories', d),

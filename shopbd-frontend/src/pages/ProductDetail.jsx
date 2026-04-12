@@ -50,6 +50,20 @@ export default function ProductDetail() {
     queryFn: () => productAPI.detail(slug).then(r => r.data.data).catch(() => DEMO)
   })
   const p = product || DEMO
+
+  // images from API are objects {url, type, ...}; DEMO images are plain strings
+  const imageUrls = (() => {
+    const imgs = p.images
+    if (!imgs?.length) return p.image ? [p.image] : []
+    if (typeof imgs[0] === 'string') return imgs
+    // normalise relative /storage/... URLs to full backend URL
+    return imgs.map(img => {
+      const u = img.url || ''
+      if (u.startsWith('http')) return u
+      return `http://localhost:8000${u}`
+    })
+  })()
+
   const discount = p.price && p.sale_price ? Math.round((1 - p.sale_price / p.price) * 100) : 0
 
   function handleCart() {
@@ -63,7 +77,7 @@ export default function ProductDetail() {
       <nav className="text-xs text-gray-500 mb-4 flex items-center gap-1 flex-wrap">
         <Link to="/" className="hover:text-primary">Home</Link>
         <span>/</span>
-        <Link to={`/category/${p.category?.toLowerCase()}`} className="hover:text-primary">{p.category}</Link>
+        <Link to={`/category/${(p.category?.slug ?? p.category)?.toLowerCase()}`} className="hover:text-primary">{p.category?.name ?? p.category}</Link>
         <span>/</span>
         <span className="text-gray-700 line-clamp-1">{p.name}</span>
       </nav>
@@ -73,10 +87,10 @@ export default function ProductDetail() {
           {/* Gallery */}
           <div className="p-6 border-r border-gray-100">
             <div className="bg-gray-50 rounded-xl h-72 flex items-center justify-center mb-3 overflow-hidden">
-              <img src={p.images?.[activeImg] || p.image} alt={p.name} className="max-h-full max-w-full object-contain" />
+              <img src={imageUrls[activeImg] || p.image} alt={p.name} className="max-h-full max-w-full object-contain" />
             </div>
             <div className="flex gap-2 overflow-x-auto">
-              {(p.images || [p.image]).map((img, i) => (
+              {imageUrls.map((img, i) => (
                 <button key={i} onClick={() => setActiveImg(i)}
                   className={`w-14 h-14 rounded-lg border-2 overflow-hidden flex-shrink-0 ${activeImg===i ? 'border-primary' : 'border-transparent'}`}>
                   <img src={img} alt="" className="w-full h-full object-cover" />
